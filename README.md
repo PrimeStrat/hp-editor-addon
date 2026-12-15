@@ -1,6 +1,6 @@
 # health-editor-addon
 
-A Minecraft Bedrock add-on that locks the max health of a player, from 1 to 100 hearts.
+A Minecraft Bedrock add-on that locks the max health of a player, from half a heart to 100 hearts.
 
 - Author: PrimeStrat
 - Minecraft version: 1.26.70 or newer
@@ -9,8 +9,8 @@ A Minecraft Bedrock add-on that locks the max health of a player, from 1 to 100 
 
 Only operators can use these commands.
 
-- `/hp:set <players> <hearts>` locks the max health. Example: `/hp:set @p 20`
-- `/hp:reset <players>` removes the lock and sets the max health back to 10 hearts.
+- `/hp:set <players> <health>` locks the max health, from 1 to 200 HP. 1 HP is half a heart, so `/hp:set @p 1` gives half a heart and `/hp:set @p 20` gives 10 hearts.
+- `/hp:reset <players>` removes the lock and sets the max health back to 20 HP (10 hearts).
 
 ## How the lock works
 

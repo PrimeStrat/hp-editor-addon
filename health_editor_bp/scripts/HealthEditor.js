@@ -1,9 +1,9 @@
 import { CommandPermissionLevel, CustomCommandOrigin, CustomCommandParamType, CustomCommandStatus, Player, StartupEvent, system, world } from "@minecraft/server"
 
-const MIN_HEARTS = 1
-const MAX_HEARTS = 100
-const DEFAULT_HEARTS = 10
-const HEARTS_PROPERTY = "hp:hearts"
+const MIN_HEALTH = 1
+const MAX_HEALTH = 200
+const DEFAULT_HEALTH = 20
+const HEALTH_PROPERTY = "hp:health"
 
 export class HealthEditor {
     /**
@@ -17,10 +17,10 @@ export class HealthEditor {
         ev.customCommandRegistry.registerCommand(
             {
                 name: "hp:set",
-                description: "Lock the max health of players, from 1 to 100 hearts",
+                description: "Lock the max health of players, from 1 to 200 HP (1 HP is half a heart)",
                 permissionLevel: CommandPermissionLevel.GameDirectors,
                 cheatsRequired: false,
-                mandatoryParameters: [players, { name: "hearts", type: CustomCommandParamType.Integer }]
+                mandatoryParameters: [players, { name: "health", type: CustomCommandParamType.Integer }]
             },
             HealthEditor.onSetCommand
         )
@@ -28,7 +28,7 @@ export class HealthEditor {
         ev.customCommandRegistry.registerCommand(
             {
                 name: "hp:reset",
-                description: "Unlock the max health of players and return it to 10 hearts",
+                description: "Unlock the max health of players and return it to 20 HP",
                 permissionLevel: CommandPermissionLevel.GameDirectors,
                 cheatsRequired: false,
                 mandatoryParameters: [players]
@@ -38,25 +38,25 @@ export class HealthEditor {
     }
 
     /**
-     * Locks the selected players to a heart count.
+     * Locks the selected players to a max health in HP.
      * @param {CustomCommandOrigin} origin
      * @param {Player[]} players
-     * @param {number} hearts
+     * @param {number} health
      * @returns {{status: CustomCommandStatus, message: string}}
      */
-    static onSetCommand(origin, players, hearts) {
-        if (hearts < MIN_HEARTS || hearts > MAX_HEARTS) {
-            return { status: CustomCommandStatus.Failure, message: `Hearts must be from ${MIN_HEARTS} to ${MAX_HEARTS}.` }
+    static onSetCommand(origin, players, health) {
+        if (health < MIN_HEALTH || health > MAX_HEALTH) {
+            return { status: CustomCommandStatus.Failure, message: `Health must be from ${MIN_HEALTH} to ${MAX_HEALTH}.` }
         }
 
         system.run(() => {
             for (const player of players) {
                 if (!player.isValid) continue
-                player.setDynamicProperty(HEARTS_PROPERTY, hearts)
+                player.setDynamicProperty(HEALTH_PROPERTY, health)
                 HealthEditor.enforce(player)
             }
         })
-        return { status: CustomCommandStatus.Success, message: `Max health locked to ${hearts} hearts for ${players.length} player(s).` }
+        return { status: CustomCommandStatus.Success, message: `Max health locked to ${health} HP for ${players.length} player(s).` }
     }
 
     /**
@@ -69,8 +69,8 @@ export class HealthEditor {
         system.run(() => {
             for (const player of players) {
                 if (!player.isValid) continue
-                player.setDynamicProperty(HEARTS_PROPERTY, undefined)
-                player.triggerEvent(`hp:set_${DEFAULT_HEARTS}`)
+                player.setDynamicProperty(HEALTH_PROPERTY, undefined)
+                player.triggerEvent(`hp:set_${DEFAULT_HEALTH}`)
             }
         })
         return { status: CustomCommandStatus.Success, message: `Max health reset for ${players.length} player(s).` }
@@ -82,10 +82,10 @@ export class HealthEditor {
      * @returns {void}
      */
     static enforce(player) {
-        const hearts = player.getDynamicProperty(HEARTS_PROPERTY)
-        if (hearts === undefined || player.getComponent("minecraft:health")?.effectiveMax === hearts * 2) return
+        const health = player.getDynamicProperty(HEALTH_PROPERTY)
+        if (health === undefined || player.getComponent("minecraft:health")?.effectiveMax === health) return
         player.removeEffect("health_boost")
-        player.triggerEvent(`hp:set_${hearts}`)
+        player.triggerEvent(`hp:set_${health}`)
     }
 
     /**
